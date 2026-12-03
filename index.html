@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Météo en direct</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    .carte { border: 1px solid #ccc; border-radius: 10px; padding: 20px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="carte">
+    <h1>Météo actuelle</h1>
+    <p id="temperature">Chargement...</p>
+    <p id="vent"></p>
+  </div>
+
+  <script>
+    // Coordonnées (ici Bruxelles : latitude 50.85, longitude 4.35)
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=50.85&longitude=4.35&current_weather=true";
+
+    fetch(url)
+      .then(reponse => reponse.json())
+      .then(donnees => {
+        const meteo = donnees.current_weather;
+        document.getElementById("temperature").textContent = `Température : ${meteo.temperature} °C`;
+        document.getElementById("vent").textContent = `Vent : ${meteo.windspeed} km/h`;
+      })
+      .catch(() => {
+        document.getElementById("temperature").textContent = "Erreur lors du chargement de la météo.";
+      });
+  </script>
+</body>
+</html>

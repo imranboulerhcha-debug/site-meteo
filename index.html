@@ -21,7 +21,6 @@
       position: relative;
     }
 
-    /* Canevas WebGL 3D plein écran */
     #canvas-3d {
       position: fixed;
       inset: 0;
@@ -31,7 +30,6 @@
       pointer-events: none;
     }
 
-    /* Conteneur UI style iOS par-dessus la scène 3D */
     .ios-app {
       position: relative;
       z-index: 1;
@@ -62,9 +60,7 @@
       padding-left: 8px;
     }
 
-    .search-bar input::placeholder {
-      color: rgba(255, 255, 255, 0.7);
-    }
+    .search-bar input::placeholder { color: rgba(255, 255, 255, 0.7); }
 
     .search-bar button {
       background: rgba(255, 255, 255, 0.25);
@@ -85,41 +81,17 @@
       display: none;
     }
 
-    /* En-tête iOS */
     .ios-header {
       text-align: center;
       margin-bottom: 34px;
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.28);
     }
 
-    .ios-city {
-      font-size: 34px;
-      font-weight: 400;
-      letter-spacing: -0.4px;
-    }
+    .ios-city { font-size: 34px; font-weight: 400; letter-spacing: -0.4px; }
+    .ios-temp { font-size: 96px; font-weight: 200; line-height: 1.02; margin-left: 18px; letter-spacing: -3px; }
+    .ios-cond { font-size: 20px; font-weight: 500; opacity: 0.95; margin-top: 2px; }
+    .ios-hl { font-size: 19px; font-weight: 500; margin-top: 3px; }
 
-    .ios-temp {
-      font-size: 96px;
-      font-weight: 200;
-      line-height: 1.02;
-      margin-left: 18px;
-      letter-spacing: -3px;
-    }
-
-    .ios-cond {
-      font-size: 20px;
-      font-weight: 500;
-      opacity: 0.95;
-      margin-top: 2px;
-    }
-
-    .ios-hl {
-      font-size: 19px;
-      font-weight: 500;
-      margin-top: 3px;
-    }
-
-    /* Widgets translucides iOS */
     .ios-card {
       background: rgba(20, 30, 50, 0.28);
       backdrop-filter: blur(26px);
@@ -128,7 +100,7 @@
       padding: 14px 16px;
       margin-bottom: 12px;
       border: 0.5px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
     }
 
     .card-title {
@@ -149,10 +121,7 @@
       padding-bottom: 4px;
       scrollbar-width: none;
     }
-
-    .hourly-scroll::-webkit-scrollbar {
-      display: none;
-    }
+    .hourly-scroll::-webkit-scrollbar { display: none; }
 
     .hour-item {
       display: flex;
@@ -166,10 +135,7 @@
     .hour-icon { font-size: 22px; }
     .hour-temp { font-size: 17px; font-weight: 500; }
 
-    .daily-list {
-      display: flex;
-      flex-direction: column;
-    }
+    .daily-list { display: flex; flex-direction: column; }
 
     .day-row {
       display: flex;
@@ -178,7 +144,6 @@
       padding: 10px 0;
       border-bottom: 0.5px solid rgba(255, 255, 255, 0.15);
     }
-
     .day-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .day-name { width: 95px; font-size: 17px; font-weight: 500; text-transform: capitalize; }
     .day-icon { width: 34px; text-align: center; font-size: 20px; }
@@ -229,10 +194,8 @@
 </head>
 <body>
 
-  <!-- Scène WebGL 3D -->
   <canvas id="canvas-3d"></canvas>
 
-  <!-- Interface iOS -->
   <div class="ios-app">
     <form class="search-bar" id="form-recherche">
       <span>🔍</span>
@@ -283,7 +246,6 @@
     </div>
   </div>
 
-  <!-- Moteur 3D Three.js (r187) -->
   <script type="importmap">
     {
       "imports": {
@@ -295,71 +257,236 @@
   <script type="module">
     import * as THREE from 'three';
 
-    // --- 1. INITIALISATION DE LA SCÈNE 3D ---
+    // --- 1. MOTEUR 3D WEBGL ---
     const canvas = document.getElementById('canvas-3d');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.z = 30;
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 32;
 
-    // Lumières 3D
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfff5e0, 1.4);
-    dirLight.position.set(15, 25, 20);
+    const dirLight = new THREE.DirectionalLight(0xfff5e0, 1.8);
+    dirLight.position.set(15, 20, 20);
     scene.add(dirLight);
 
-    // Génération d'une texture douce procédurale pour les nuages et halos 3D
+    // --- 2. GÉNÉRATEURS DE TEXTURES 3D HAUTE DÉFINITION ---
     function creerTextureDouce(couleurCentre, couleurBord) {
       const c = document.createElement('canvas');
       c.width = 256;
       c.height = 256;
       const ctx = c.getContext('2d');
-      const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 128);
+      const grad = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
       grad.addColorStop(0, couleurCentre);
-      grad.addColorStop(0.5, couleurBord);
+      grad.addColorStop(0.45, couleurBord);
       grad.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 256, 256);
       return new THREE.CanvasTexture(c);
     }
 
-    const texNuage = creerTextureDouce('rgba(255,255,255,0.55)', 'rgba(255,255,255,0.18)');
-    const texHaloSoleil = creerTextureDouce('rgba(255,250,210,1)', 'rgba(255,210,90,0.35)');
-    const texParticule = creerTextureDouce('rgba(255,255,255,1)', 'rgba(255,255,255,0.4)');
+    // Génération de texture lunaire 3D avec mers et cratères réalistes (Diffuse + BumpMap)
+    function creerTexturesLune() {
+      const w = 1024, h = 512;
+      const cDiff = document.createElement('canvas');
+      cDiff.width = w; cDiff.height = h;
+      const ctxD = cDiff.getContext('2d');
 
-    // Groupe contenant les éléments 3D actifs
+      const cBump = document.createElement('canvas');
+      cBump.width = w; cBump.height = h;
+      const ctxB = cBump.getContext('2d');
+
+      // Base régolithe gris argenté
+      ctxD.fillStyle = '#cfcfcf';
+      ctxD.fillRect(0, 0, w, h);
+      ctxB.fillStyle = '#808080';
+      ctxB.fillRect(0, 0, w, h);
+
+      // Mers lunaires sombres (Maria)
+      for (let i = 0; i < 28; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const r = 35 + Math.random() * 95;
+        const g = ctxD.createRadialGradient(x, y, r * 0.1, x, y, r);
+        g.addColorStop(0, 'rgba(110, 114, 122, 0.55)');
+        g.addColorStop(1, 'rgba(110, 114, 122, 0)');
+        ctxD.fillStyle = g;
+        ctxD.beginPath();
+        ctxD.arc(x, y, r, 0, Math.PI * 2);
+        ctxD.fill();
+      }
+
+      // 450 cratères 3D avec bordure surélevée et centre creux
+      for (let i = 0; i < 450; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const r = 2 + Math.pow(Math.random(), 2.5) * 28;
+
+        // Relief sur la BumpMap
+        const gBump = ctxB.createRadialGradient(x, y, r * 0.1, x, y, r);
+        gBump.addColorStop(0, '#353535');     // Fond du cratère
+        gBump.addColorStop(0.78, '#656565');  // Paroi interne
+        gBump.addColorStop(0.92, '#e5e5e5');  // Rempart surélevé
+        gBump.addColorStop(1, 'rgba(128,128,128,0)');
+        ctxB.fillStyle = gBump;
+        ctxB.beginPath();
+        ctxB.arc(x, y, r, 0, Math.PI * 2);
+        ctxB.fill();
+
+        // Ombrage subtil sur la texture couleur
+        const gCol = ctxD.createRadialGradient(x, y, r * 0.2, x, y, r);
+        gCol.addColorStop(0, 'rgba(95, 98, 105, 0.35)');
+        gCol.addColorStop(0.88, 'rgba(240, 242, 245, 0.35)');
+        gCol.addColorStop(1, 'rgba(200, 200, 200, 0)');
+        ctxD.fillStyle = gCol;
+        ctxD.beginPath();
+        ctxD.arc(x, y, r, 0, Math.PI * 2);
+        ctxD.fill();
+      }
+
+      const map = new THREE.CanvasTexture(cDiff);
+      const bumpMap = new THREE.CanvasTexture(cBump);
+      return { map, bumpMap };
+    }
+
+    // Texture de rayons optiques (Lens Flare style caméra iPhone)
+    function creerTextureRayons() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.translate(256, 256);
+      for (let i = 0; i < 24; i++) {
+        ctx.rotate((Math.PI * 2) / 24);
+        const grad = ctx.createLinearGradient(0, 0, 250, 0);
+        grad.addColorStop(0, 'rgba(255, 248, 215, 0.45)');
+        grad.addColorStop(0.4, 'rgba(255, 220, 120, 0.12)');
+        grad.addColorStop(1, 'rgba(255, 220, 120, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.lineTo(250, -14);
+        ctx.lineTo(250, 14);
+        ctx.lineTo(0, 3);
+        ctx.fill();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    const texNuage = creerTextureDouce('rgba(255,255,255,0.55)', 'rgba(255,255,255,0.18)');
+    const texHaloSoleil = creerTextureDouce('rgba(255,252,225,1)', 'rgba(255,205,75,0.38)');
+    const texHaloLune = creerTextureDouce('rgba(210,225,255,0.45)', 'rgba(120,160,235,0.12)');
+    const texRayons = creerTextureRayons();
+    const texParticule = creerTextureDouce('rgba(255,255,255,1)', 'rgba(255,255,255,0.4)');
+    const texturesLune = creerTexturesLune();
+
+    // --- 3. SHADER GLSL 3D POUR LE SOLEIL VOLUMÉTRIQUE ---
+    const sunUniforms = {
+      uTime: { value: 0 }
+    };
+
+    const sunMaterial = new THREE.ShaderMaterial({
+      uniforms: sunUniforms,
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vPosition;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vPosition = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec3 vNormal;
+        varying vec3 vPosition;
+
+        // Bruit 3D procédural pour le plasma solaire
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + 0.1);
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float noise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+            f.z
+          );
+        }
+
+        float fbm(vec3 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p = p * 2.05 + vec3(0.15);
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          float plasma = fbm(vPosition * 1.6 + vec3(uTime * 0.25, -uTime * 0.18, uTime * 0.12));
+          float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.2);
+
+          vec3 coeurBlanc = vec3(1.0, 0.99, 0.90);
+          vec3 jauneSolaire = vec3(1.0, 0.84, 0.25);
+          vec3 bordureOr = vec3(1.0, 0.55, 0.08);
+
+          vec3 col = mix(jauneSolaire, coeurBlanc, plasma * 1.15);
+          col = mix(col, bordureOr, fresnel * 0.85);
+          gl_FragColor = vec4(col * 1.25, 1.0);
+        }
+      `
+    });
+
+    // Calcul de l'angle réel de la phase lunaire
+    function obtenirAnglePhaseLune() {
+      const synodique = 29.53058867;
+      const refNouvelleLune = new Date('2026-01-18T19:52:00Z').getTime();
+      const joursEcoules = (Date.now() - refNouvelleLune) / 86400000;
+      const phase = ((joursEcoules % synodique) + synodique) % synodique / synodique;
+      return phase * Math.PI * 2;
+    }
+
     const meteoGroup = new THREE.Group();
     scene.add(meteoGroup);
 
-    // Couleurs de ciel interpolées en douceur
     const couleurCielCible = new THREE.Color(0x1b6ec2);
     const couleurBrouillardCible = new THREE.Color(0x64b5f6);
     scene.background = couleurCielCible.clone();
-    scene.fog = new THREE.FogExp2(0x64b5f6, 0.012);
+    scene.fog = new THREE.FogExp2(0x64b5f6, 0.011);
 
     let objetsAnimes = {
       nuages: [],
       particules: null,
       typeParticule: null,
-      soleil: null,
-      rayons: null,
+      soleilGroup: null,
+      rayonsSprite: null,
+      luneMesh: null,
       eclairLight: null
     };
 
-    // --- 2. CONSTRUCTION DES SCÈNES MÉTÉO 3D ---
     function nettoyerScene3D() {
       while (meteoGroup.children.length > 0) {
         const obj = meteoGroup.children[0];
         if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
+        if (obj.material && obj.material !== sunMaterial) obj.material.dispose();
         meteoGroup.remove(obj);
       }
-      objetsAnimes = { nuages: [], particules: null, typeParticule: null, soleil: null, rayons: null, eclairLight: null };
+      objetsAnimes = { nuages: [], particules: null, typeParticule: null, soleilGroup: null, rayonsSprite: null, luneMesh: null, eclairLight: null };
     }
 
     function ajouterNuages3D(nombre, teinte, opacite) {
@@ -372,7 +499,6 @@
       });
 
       for (let i = 0; i < nombre; i++) {
-        // Chaque nuage 3D est une grappe de plusieurs sphères/sprites en profondeur
         const grappe = new THREE.Group();
         const sousParties = 4 + Math.floor(Math.random() * 4);
         for (let j = 0; j < sousParties; j++) {
@@ -389,7 +515,7 @@
         grappe.position.set(
           (Math.random() - 0.5) * 70,
           (Math.random() - 0.2) * 22,
-          -5 - Math.random() * 25
+          -6 - Math.random() * 25
         );
         grappe.userData.vitesse = 0.015 + Math.random() * 0.025;
         meteoGroup.add(grappe);
@@ -403,17 +529,21 @@
       if (theme === 'soleil') {
         couleurCielCible.setHex(0x1565c0);
         couleurBrouillardCible.setHex(0x64b5f6);
+        ambientLight.intensity = 0.7;
         dirLight.color.setHex(0xfff8e1);
+        dirLight.position.set(12, 16, 15);
         dirLight.intensity = 1.6;
 
-        // Sphère solaire 3D + halo atmosphérique volumétrique
+        // SOLEIL 3D PHOTORÉALISTE iOS
         const soleilGroup = new THREE.Group();
-        soleilGroup.position.set(14, 15, -12);
+        soleilGroup.position.set(12, 14, -12);
 
-        const coreGeo = new THREE.SphereGeometry(3.5, 32, 32);
-        const coreMat = new THREE.MeshBasicMaterial({ color: 0xfffde7 });
-        soleilGroup.add(new THREE.Mesh(coreGeo, coreMat));
+        // 1. Sphère 3D animée par shader de plasma
+        const sunGeo = new THREE.SphereGeometry(3.8, 64, 64);
+        const sunMesh = new THREE.Mesh(sunGeo, sunMaterial);
+        soleilGroup.add(sunMesh);
 
+        // 2. Couronne atmosphérique dorée
         const haloMat = new THREE.SpriteMaterial({
           map: texHaloSoleil,
           transparent: true,
@@ -421,310 +551,30 @@
           depthWrite: false
         });
         const halo = new THREE.Sprite(haloMat);
-        halo.scale.set(36, 36, 1);
+        halo.scale.set(34, 34, 1);
         soleilGroup.add(halo);
 
+        // 3. Rayons solaires rotatifs (Lens flare iOS)
+        const rayonsMat = new THREE.SpriteMaterial({
+          map: texRayons,
+          transparent: true,
+          opacity: 0.75,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const rayons = new THREE.Sprite(rayonsMat);
+        rayons.scale.set(44, 44, 1);
+        soleilGroup.add(rayons);
+
         meteoGroup.add(soleilGroup);
-        objetsAnimes.soleil = soleilGroup;
-        ajouterNuages3D(5, 0xffffff, 0.45);
+        objetsAnimes.soleilGroup = soleilGroup;
+        objetsAnimes.rayonsSprite = rayons;
+
+        ajouterNuages3D(4, 0xffffff, 0.42);
       }
       else if (theme === 'nuages') {
         couleurCielCible.setHex(estJour ? 0x546e7a : 0x101826);
         couleurBrouillardCible.setHex(estJour ? 0x90a4ae : 0x1c2838);
+        ambientLight.intensity = estJour ? 0.75 : 0.3;
         dirLight.intensity = estJour ? 0.9 : 0.3;
-        ajouterNuages3D(16, estJour ? 0xeceff1 : 0x37474f, 0.75);
-      }
-      else if (theme === 'pluie' || theme === 'orage') {
-        couleurCielCible.setHex(theme === 'orage' ? 0x12161f : 0x263238);
-        couleurBrouillardCible.setHex(theme === 'orage' ? 0x1e2430 : 0x455a64);
-        dirLight.intensity = 0.4;
-        ajouterNuages3D(18, 0x37474f, 0.85);
-
-        // Système de 1800 gouttes de pluie 3D avec profondeur
-        const count = 1800;
-        const positions = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-          positions[i * 3] = (Math.random() - 0.5) * 60;
-          positions[i * 3 + 1] = (Math.random() - 0.5) * 50;
-          positions[i * 3 + 2] = (Math.random() - 0.5) * 45;
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const mat = new THREE.PointsMaterial({
-          color: 0xb3e5fc,
-          size: 0.25,
-          transparent: true,
-          opacity: 0.65
-        });
-        const pluie = new THREE.Points(geo, mat);
-        meteoGroup.add(pluie);
-        objetsAnimes.particules = pluie;
-        objetsAnimes.typeParticule = 'pluie';
-
-        if (theme === 'orage') {
-          const eclair = new THREE.PointLight(0xd1c4e9, 0, 100);
-          eclair.position.set(0, 15, -5);
-          meteoGroup.add(eclair);
-          objetsAnimes.eclairLight = eclair;
-        }
-      }
-      else if (theme === 'neige') {
-        couleurCielCible.setHex(0x526d82);
-        couleurBrouillardCible.setHex(0x9db2bf);
-        dirLight.intensity = 1.0;
-        ajouterNuages3D(12, 0xcfd8dc, 0.65);
-
-        // 1200 flocons 3D tourbillonnants
-        const count = 1200;
-        const positions = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-          positions[i * 3] = (Math.random() - 0.5) * 60;
-          positions[i * 3 + 1] = (Math.random() - 0.5) * 50;
-          positions[i * 3 + 2] = (Math.random() - 0.5) * 45;
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const mat = new THREE.PointsMaterial({
-          map: texParticule,
-          color: 0xffffff,
-          size: 0.55,
-          transparent: true,
-          opacity: 0.9,
-          depthWrite: false
-        });
-        const neige = new THREE.Points(geo, mat);
-        meteoGroup.add(neige);
-        objetsAnimes.particules = neige;
-        objetsAnimes.typeParticule = 'neige';
-      }
-      else {
-        // Nuit étoilée 3D + Lune sphérique éclairée
-        couleurCielCible.setHex(0x050914);
-        couleurBrouillardCible.setHex(0x0f1c38);
-        dirLight.color.setHex(0xb0c4de);
-        dirLight.intensity = 0.6;
-
-        // Lune 3D
-        const luneGeo = new THREE.SphereGeometry(2.6, 32, 32);
-        const luneMat = new THREE.MeshStandardMaterial({
-          color: 0xf5f5f5,
-          roughness: 0.85,
-          emissive: 0x222838
-        });
-        const lune = new THREE.Mesh(luneGeo, luneMat);
-        lune.position.set(12, 14, -15);
-        meteoGroup.add(lune);
-
-        // Champ d'étoiles en 3D
-        const starCount = 900;
-        const starPos = new Float32Array(starCount * 3);
-        for (let i = 0; i < starCount; i++) {
-          starPos[i * 3] = (Math.random() - 0.5) * 140;
-          starPos[i * 3 + 1] = (Math.random() - 0.3) * 90;
-          starPos[i * 3 + 2] = -20 - Math.random() * 60;
-        }
-        const starGeo = new THREE.BufferGeometry();
-        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        const starMat = new THREE.PointsMaterial({
-          map: texParticule,
-          color: 0xffffff,
-          size: 0.45,
-          transparent: true,
-          opacity: 0.85
-        });
-        meteoGroup.add(new THREE.Points(starGeo, starMat));
-      }
-    }
-
-    // Parallaxe 3D au mouvement de la souris ou de l'appareil
-    let sourisX = 0, sourisY = 0;
-    window.addEventListener('mousemove', (e) => {
-      sourisX = (e.clientX / window.innerWidth - 0.5) * 2;
-      sourisY = (e.clientY / window.innerHeight - 0.5) * 2;
-    });
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    // Boucle de rendu 60 FPS
-    let temps = 0;
-    function animer() {
-      requestAnimationFrame(animer);
-      temps += 0.016;
-
-      // Transition fluide de la couleur du ciel
-      scene.background.lerp(couleurCielCible, 0.04);
-      scene.fog.color.lerp(couleurBrouillardCible, 0.04);
-
-      // Mouvement caméra parallaxe doux
-      camera.position.x += (sourisX * 2.5 - camera.position.x) * 0.05;
-      camera.position.y += (-sourisY * 1.8 - camera.position.y) * 0.05;
-      camera.lookAt(0, 0, -10);
-
-      // Pulsation du soleil 3D
-      if (objetsAnimes.soleil) {
-        const s = 1 + Math.sin(temps * 1.5) * 0.04;
-        objetsAnimes.soleil.scale.set(s, s, 1);
-      }
-
-      // Dérive des nuages 3D
-      for (const nuage of objetsAnimes.nuages) {
-        nuage.position.x += nuage.userData.vitesse;
-        if (nuage.position.x > 40) nuage.position.x = -40;
-      }
-
-      // Animation pluie / neige 3D
-      if (objetsAnimes.particules) {
-        const pos = objetsAnimes.particules.geometry.attributes.position.array;
-        for (let i = 0; i < pos.length; i += 3) {
-          if (objetsAnimes.typeParticule === 'pluie') {
-            pos[i + 1] -= 0.85;
-            pos[i] -= 0.08; // Légère inclinaison par le vent
-          } else {
-            pos[i + 1] -= 0.09;
-            pos[i] += Math.sin(temps + i) * 0.02;
-          }
-          if (pos[i + 1] < -25) {
-            pos[i + 1] = 25;
-            pos[i] = (Math.random() - 0.5) * 60;
-          }
-        }
-        objetsAnimes.particules.geometry.attributes.position.needsUpdate = true;
-      }
-
-      // Éclairs 3D aléatoires
-      if (objetsAnimes.eclairLight) {
-        if (Math.random() > 0.992) {
-          objetsAnimes.eclairLight.intensity = 18;
-          scene.background.setHex(0x4a5568);
-        } else {
-          objetsAnimes.eclairLight.intensity *= 0.82;
-        }
-      }
-
-      renderer.render(scene, camera);
-    }
-    animer();
-
-    // --- 3. CONNEXION À L'API OPEN-METEO ---
-    function interpreterMeteo(code, isDay = 1) {
-      const estJour = isDay === 1;
-      if (code === 0) return { texte: "Ensoleillé", icone: estJour ? "☀️" : "🌙", theme: estJour ? "soleil" : "nuit", estJour };
-      if (code >= 1 && code <= 3) return { texte: code === 1 ? "Peu nuageux" : "Nuageux", icone: estJour ? "⛅" : "☁️", theme: estJour ? (code === 1 ? "soleil" : "nuages") : "nuit", estJour };
-      if (code === 45 || code === 48) return { texte: "Brouillard", icone: "🌫️", theme: "nuages", estJour };
-      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { texte: "Pluie", icone: "🌧️", theme: "pluie", estJour };
-      if (code >= 71 && code <= 77) return { texte: "Neige", icone: "❄️", theme: "neige", estJour };
-      if (code >= 95) return { texte: "Orage", icone: "⛈️", theme: "orage", estJour };
-      return { texte: "Variable", icone: "🌤️", theme: estJour ? "nuages" : "nuit", estJour };
-    }
-
-    async function chargerMeteo(lat, lon, nomAffiche) {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
-      const reponse = await fetch(url);
-      const data = await reponse.json();
-
-      const cur = data.current;
-      const meteo = interpreterMeteo(cur.weather_code, cur.is_day);
-
-      document.getElementById("nom-ville").textContent = nomAffiche;
-      document.getElementById("temperature").textContent = `${Math.round(cur.temperature_2m)}°`;
-      document.getElementById("description").textContent = meteo.texte;
-      document.getElementById("min-max").textContent = `↑ ${Math.round(data.daily.temperature_2m_max[0])}°   ↓ ${Math.round(data.daily.temperature_2m_min[0])}°`;
-
-      construireScene3D(meteo.theme, meteo.estJour);
-
-      // Heure par heure
-      const conteneurHeures = document.getElementById("liste-heures");
-      conteneurHeures.innerHTML = "";
-      const heureActuelle = cur.time.slice(0, 13);
-      let indexDepart = data.hourly.time.findIndex(t => t.startsWith(heureActuelle));
-      if (indexDepart === -1) indexDepart = 0;
-
-      for (let i = indexDepart; i < indexDepart + 24 && i < data.hourly.time.length; i++) {
-        const heureLabel = i === indexDepart ? "Maint." : data.hourly.time[i].slice(11, 13) + "h";
-        const infoH = interpreterMeteo(data.hourly.weather_code[i], data.hourly.is_day[i]);
-        const tempH = Math.round(data.hourly.temperature_2m[i]);
-
-        conteneurHeures.innerHTML += `
-          <div class="hour-item">
-            <span class="hour-time">${heureLabel}</span>
-            <span class="hour-icon">${infoH.icone}</span>
-            <span class="hour-temp">${tempH}°</span>
-          </div>
-        `;
-      }
-
-      // 7 jours
-      const conteneurJours = document.getElementById("liste-jours");
-      conteneurJours.innerHTML = "";
-      const minSemaine = Math.min(...data.daily.temperature_2m_min);
-      const maxSemaine = Math.max(...data.daily.temperature_2m_max);
-      const ecartTotal = Math.max(1, maxSemaine - minSemaine);
-
-      for (let d = 0; d < data.daily.time.length; d++) {
-        const dateObj = new Date(data.daily.time[d] + "T12:00:00");
-        const nomJour = d === 0 ? "Aujourd'hui" : dateObj.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
-        const infoJ = interpreterMeteo(data.daily.weather_code[d], 1);
-        const tMin = Math.round(data.daily.temperature_2m_min[d]);
-        const tMax = Math.round(data.daily.temperature_2m_max[d]);
-
-        const gauchePct = ((data.daily.temperature_2m_min[d] - minSemaine) / ecartTotal) * 100;
-        const largeurPct = Math.max(12, ((data.daily.temperature_2m_max[d] - data.daily.temperature_2m_min[d]) / ecartTotal) * 100);
-
-        conteneurJours.innerHTML += `
-          <div class="day-row">
-            <span class="day-name">${nomJour}</span>
-            <span class="day-icon">${infoJ.icone}</span>
-            <div class="day-temps">
-              <span class="t-min">${tMin}°</span>
-              <div class="bar-bg">
-                <div class="bar-fill" style="left: ${gauchePct}%; width: ${largeurPct}%;"></div>
-              </div>
-              <span class="t-max">${tMax}°</span>
-            </div>
-          </div>
-        `;
-      }
-
-      document.getElementById("ressenti").textContent = `${Math.round(cur.apparent_temperature)}°`;
-      document.getElementById("vent").textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
-      document.getElementById("humidite").textContent = `${cur.relative_humidity_2m}%`;
-      document.getElementById("pression").textContent = `${Math.round(cur.surface_pressure)}`;
-    }
-
-    async function rechercherVille(ville) {
-      const msgErreur = document.getElementById("message-erreur");
-      msgErreur.style.display = "none";
-
-      try {
-        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(ville)}&count=1&language=fr`;
-        const geoReponse = await fetch(geoUrl);
-        const geoDonnees = await geoReponse.json();
-
-        if (!geoDonnees.results || geoDonnees.results.length === 0) {
-          msgErreur.style.display = "block";
-          return;
-        }
-
-        const lieu = geoDonnees.results[0];
-        await chargerMeteo(lieu.latitude, lieu.longitude, lieu.name);
-      } catch (e) {
-        msgErreur.textContent = "Erreur de connexion.";
-        msgErreur.style.display = "block";
-      }
-    }
-
-    document.getElementById("form-recherche").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const ville = document.getElementById("champ-ville").value.trim();
-      if (ville) rechercherVille(ville);
-    });
-
-    // Ville par défaut au lancement
-    chargerMeteo(35.68, 139.76, "Tokyo");
-  </script>
-</body>
-</html>
+        ajouterNuages3D(

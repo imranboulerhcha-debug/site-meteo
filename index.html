@@ -3,54 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Météo style iOS</title>
+  <title>Météo iOS</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       color: #ffffff;
-      padding: 20px;
-      overflow: hidden;
-      position: relative;
+      background: linear-gradient(180deg, #1b6ec2 0%, #4da1e8 55%, #8ec5f5 100%);
       transition: background 1.2s ease;
-      background: linear-gradient(180deg, #1e88e5 0%, #64b5f6 100%);
+      overflow-x: hidden;
+      position: relative;
     }
 
-    /* --- THÈMES D'ARRIÈRE-PLAN (STYLE iPHONE) --- */
-    body.theme-soleil {
-      background: linear-gradient(180deg, #1976d2 0%, #42a5f5 60%, #90caf9 100%);
-    }
+    /* --- THÈMES CIEL iOS --- */
+    body.theme-soleil { background: linear-gradient(180deg, #1565c0 0%, #42a5f5 55%, #90caf9 100%); }
+    body.theme-nuages { background: linear-gradient(180deg, #4b6070 0%, #6e8394 55%, #9eb0bf 100%); }
+    body.theme-pluie  { background: linear-gradient(180deg, #24303c 0%, #384959 55%, #54687a 100%); }
+    body.theme-orage  { background: linear-gradient(180deg, #12161c 0%, #232b35 60%, #374352 100%); }
+    body.theme-neige  { background: linear-gradient(180deg, #526d82 0%, #83a2ba 55%, #b8cddb 100%); }
+    body.theme-nuit   { background: linear-gradient(180deg, #050914 0%, #0f1c38 55%, #1d335c 100%); }
 
-    body.theme-nuages {
-      background: linear-gradient(180deg, #546e7a 0%, #78909c 60%, #b0bec5 100%);
-    }
-
-    body.theme-pluie {
-      background: linear-gradient(180deg, #263238 0%, #37474f 60%, #546e7a 100%);
-    }
-
-    body.theme-orage {
-      background: linear-gradient(180deg, #14181d 0%, #263238 70%, #37474f 100%);
-    }
-
-    body.theme-neige {
-      background: linear-gradient(180deg, #5c768d 0%, #8faec7 60%, #cfd8dc 100%);
-    }
-
-    body.theme-nuit {
-      background: linear-gradient(180deg, #060b19 0%, #101d3b 60%, #1d3557 100%);
-    }
-
-    /* --- CONTENEUR D'ANIMATIONS MÉTÉO --- */
+    /* --- DÉCOR ANIMÉ EN ARRIÈRE-PLAN --- */
     #decor-meteo {
       position: fixed;
       inset: 0;
@@ -59,243 +39,401 @@
       overflow: hidden;
     }
 
-    /* Soleil rayonnant */
     .soleil-ios {
       position: absolute;
-      top: -60px;
-      right: -60px;
-      width: 280px;
-      height: 280px;
+      top: -80px;
+      right: -80px;
+      width: 320px;
+      height: 320px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fffde7 15%, #ffee58 45%, rgba(255, 213, 79, 0.25) 70%, transparent 75%);
-      box-shadow: 0 0 120px 40px rgba(255, 238, 88, 0.45);
-      animation: pulsationSoleil 6s infinite alternate ease-in-out;
+      background: radial-gradient(circle, #fffde7 15%, #ffee58 45%, rgba(255, 213, 79, 0.2) 70%, transparent 75%);
+      box-shadow: 0 0 130px 45px rgba(255, 238, 88, 0.4);
+      animation: pulsation 6s infinite alternate ease-in-out;
     }
 
-    @keyframes pulsationSoleil {
-      from { transform: scale(1); opacity: 0.9; }
-      to { transform: scale(1.12); opacity: 1; }
+    @keyframes pulsation {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
     }
 
-    /* Lune */
     .lune-ios {
       position: absolute;
-      top: 50px;
-      right: 50px;
-      width: 90px;
-      height: 90px;
+      top: 45px;
+      right: 40px;
+      width: 85px;
+      height: 85px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #ffffff, #cfd8dc);
-      box-shadow: 0 0 50px 15px rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 50px 15px rgba(255, 255, 255, 0.22);
     }
 
-    /* Étoiles */
     .etoile {
       position: absolute;
-      background: white;
+      background: #fff;
       border-radius: 50%;
       animation: scintiller 3s infinite alternate ease-in-out;
     }
 
     @keyframes scintiller {
-      from { opacity: 0.2; transform: scale(0.8); }
-      to { opacity: 1; transform: scale(1.2); }
+      from { opacity: 0.2; }
+      to { opacity: 1; }
     }
 
-    /* Nuages */
     .nuage {
       position: absolute;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.2);
       border-radius: 100px;
-      filter: blur(8px);
-      animation: deriverNuage linear infinite;
+      filter: blur(12px);
+      animation: deriver linear infinite;
     }
 
-    @keyframes deriverNuage {
-      from { transform: translateX(-250px); }
-      to { transform: translateX(calc(100vw + 250px)); }
+    @keyframes deriver {
+      from { transform: translateX(-280px); }
+      to { transform: translateX(calc(100vw + 280px)); }
     }
 
-    /* Gouttes de pluie */
     .goutte {
       position: absolute;
       top: -20px;
-      width: 2px;
-      height: 18px;
-      background: linear-gradient(transparent, rgba(255, 255, 255, 0.6));
-      animation: tomberPluie linear infinite;
+      width: 1.5px;
+      height: 20px;
+      background: linear-gradient(transparent, rgba(255, 255, 255, 0.65));
+      animation: pluie linear infinite;
     }
 
-    @keyframes tomberPluie {
+    @keyframes pluie {
       to { transform: translateY(105vh); }
     }
 
-    /* Flocons de neige */
     .flocon {
       position: absolute;
       top: -15px;
-      background: white;
+      background: #fff;
       border-radius: 50%;
       opacity: 0.85;
-      animation: tomberNeige linear infinite;
+      animation: neige linear infinite;
     }
 
-    @keyframes tomberNeige {
+    @keyframes neige {
       to { transform: translateY(105vh) translateX(25px); }
     }
 
-    /* Flash d'orage */
-    .flash-orage {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.35);
-      opacity: 0;
-      animation: eclair 7s infinite;
-    }
-
-    @keyframes eclair {
-      0%, 92%, 96%, 100% { opacity: 0; }
-      93%, 95% { opacity: 1; }
-    }
-
-    /* --- CARTE MÉTÉO (INTERFACE GLASSMORPHISM) --- */
-    .carte-meteo {
+    /* --- CONTENEUR PRINCIPAL STYLE iOS --- */
+    .ios-app {
       position: relative;
       z-index: 1;
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 28px;
-      padding: 30px;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 20px 16px 50px 16px;
     }
 
-    .recherche {
+    /* Barre de recherche discrète iOS */
+    .search-bar {
       display: flex;
-      gap: 8px;
-      margin-bottom: 25px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 28px;
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
     }
 
-    .recherche input {
+    .search-bar input {
       flex: 1;
-      padding: 12px 16px;
-      border-radius: 14px;
+      background: transparent;
       border: none;
       outline: none;
-      background: rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      font-size: 15px;
-    }
-
-    .recherche input::placeholder {
-      color: rgba(255, 255, 255, 0.75);
-    }
-
-    .recherche button {
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: none;
-      background: rgba(255, 255, 255, 0.3);
       color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
+      font-size: 16px;
+      padding-left: 6px;
     }
 
-    .recherche button:hover {
-      background: rgba(255, 255, 255, 0.45);
+    .search-bar input::placeholder {
+      color: rgba(255, 255, 255, 0.65);
     }
 
-    .ville {
-      font-size: 28px;
-      font-weight: 600;
-      letter-spacing: -0.5px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.15);
-    }
-
-    .moment {
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      opacity: 0.8;
-      margin-top: 4px;
-    }
-
-    .temperature {
-      font-size: 76px;
-      font-weight: 200;
-      margin: 10px 0 0 12px;
-      line-height: 1;
-      text-shadow: 0 4px 15px rgba(0,0,0,0.15);
-    }
-
-    .description {
-      font-size: 19px;
+    .search-bar button {
+      background: rgba(255, 255, 255, 0.22);
+      border: none;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 14px;
       font-weight: 500;
-      opacity: 0.95;
-      margin: 10px 0 28px 0;
-    }
-
-    .details {
-      display: flex;
-      justify-content: space-around;
-      background: rgba(0, 0, 0, 0.14);
-      border-radius: 18px;
-      padding: 16px;
-    }
-
-    .detail-bloc span {
-      display: block;
-      font-size: 12px;
-      text-transform: uppercase;
-      opacity: 0.75;
-      margin-bottom: 4px;
-    }
-
-    .detail-bloc strong {
-      font-size: 17px;
-      font-weight: 600;
+      cursor: pointer;
     }
 
     .erreur {
-      color: #ffdde1;
+      text-align: center;
       font-size: 14px;
-      margin-bottom: 15px;
+      color: #ffd6d6;
+      margin-bottom: 12px;
       display: none;
+    }
+
+    /* --- EN-TÊTE MÉTÉO (VILLE + GROSSE TEMPÉRATURE) --- */
+    .ios-header {
+      text-align: center;
+      margin-bottom: 34px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .ios-city {
+      font-size: 34px;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+    }
+
+    .ios-temp {
+      font-size: 96px;
+      font-weight: 200;
+      line-height: 1.02;
+      margin-left: 18px;
+      letter-spacing: -3px;
+    }
+
+    .ios-cond {
+      font-size: 20px;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .ios-hl {
+      font-size: 19px;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    /* --- CARTES / WIDGETS TRANSLUCIDES iOS --- */
+    .ios-card {
+      background: rgba(25, 35, 55, 0.24);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.65);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Prévisions horaires (défilement horizontal) */
+    .hourly-scroll {
+      display: flex;
+      gap: 22px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .hourly-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hour-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 44px;
+      gap: 10px;
+    }
+
+    .hour-time {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hour-icon {
+      font-size: 22px;
+    }
+
+    .hour-temp {
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    /* Prévisions sur 7 jours */
+    .daily-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .day-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .day-name {
+      width: 95px;
+      font-size: 17px;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .day-icon {
+      width: 34px;
+      text-align: center;
+      font-size: 20px;
+    }
+
+    .day-temps {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .t-min {
+      width: 32px;
+      text-align: right;
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .t-max {
+      width: 32px;
+      text-align: right;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .bar-bg {
+      width: 85px;
+      height: 5px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #5ac8fa, #ffcc00, #ff9500);
+    }
+
+    /* Grille de petits widgets (2 colonnes comme sur iOS) */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-card {
+      background: rgba(25, 35, 55, 0.24);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 125px;
+    }
+
+    .mini-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .mini-value {
+      font-size: 30px;
+      font-weight: 400;
+      margin: 8px 0;
+    }
+
+    .mini-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
     }
   </style>
 </head>
 <body class="theme-soleil">
 
-  <!-- Décor dynamique en arrière-plan -->
   <div id="decor-meteo"></div>
 
-  <!-- Carte principale -->
-  <div class="carte-meteo">
-    <form class="recherche" id="form-recherche">
-      <input type="text" id="champ-ville" placeholder="Tokyo, Charleroi, New York..." required>
+  <div class="ios-app">
+    <!-- Barre de recherche -->
+    <form class="search-bar" id="form-recherche">
+      <span>🔍</span>
+      <input type="text" id="champ-ville" placeholder="Rechercher une ville..." required>
       <button type="submit">OK</button>
     </form>
 
     <p class="erreur" id="message-erreur">Ville introuvable.</p>
 
-    <div class="ville" id="nom-ville">Charleroi</div>
-    <div class="moment" id="moment-journee">Chargement...</div>
-    <div class="temperature" id="temperature">--°</div>
-    <div class="description" id="description">--</div>
+    <!-- En-tête principal iOS -->
+    <div class="ios-header">
+      <div class="ios-city" id="nom-ville">Tokyo</div>
+      <div class="ios-temp" id="temperature">--°</div>
+      <div class="ios-cond" id="description">Chargement...</div>
+      <div class="ios-hl" id="min-max">↑ --°  ↓ --°</div>
+    </div>
 
-    <div class="details">
-      <div class="detail-bloc">
-        <span>Vent</span>
-        <strong id="vent">-- km/h</strong>
+    <!-- Widget Prévisions Heure par Heure -->
+    <div class="ios-card">
+      <div class="card-title">🕒 Prévisions heure par heure</div>
+      <div class="hourly-scroll" id="liste-heures"></div>
+    </div>
+
+    <!-- Widget Prévisions 7 jours -->
+    <div class="ios-card">
+      <div class="card-title">📅 Prévisions sur 7 jours</div>
+      <div class="daily-list" id="liste-jours"></div>
+    </div>
+
+    <!-- Grille de 4 widgets iOS -->
+    <div class="widgets-grid">
+      <div class="mini-card">
+        <div class="mini-title">🌡️ Ressenti</div>
+        <div class="mini-value" id="ressenti">--°</div>
+        <div class="mini-sub" id="ressenti-note">Similaire à la température réelle.</div>
       </div>
-      <div class="detail-bloc">
-        <span>Humidité</span>
-        <strong id="humidite">-- %</strong>
+
+      <div class="mini-card">
+        <div class="mini-title">💨 Vent</div>
+        <div class="mini-value" id="vent">-- km/h</div>
+        <div class="mini-sub">Vitesse actuelle</div>
+      </div>
+
+      <div class="mini-card">
+        <div class="mini-title">💧 Humidité</div>
+        <div class="mini-value" id="humidite">--%</div>
+        <div class="mini-sub">Humidité relative de l'air</div>
+      </div>
+
+      <div class="mini-card">
+        <div class="mini-title">🧭 Pression</div>
+        <div class="mini-value" id="pression">--</div>
+        <div class="mini-sub">hPa</div>
       </div>
     </div>
   </div>
@@ -304,21 +442,20 @@
     const decor = document.getElementById("decor-meteo");
 
     function genererDecor(theme, estJour) {
-      decor.innerHTML = ""; // Nettoie l'ancien décor
+      decor.innerHTML = "";
       document.body.className = theme;
 
-      // 1. Si c'est la nuit : étoiles + lune si ciel dégagé
       if (!estJour) {
         for (let i = 0; i < 45; i++) {
-          const etoile = document.createElement("div");
-          etoile.className = "etoile";
-          const taille = Math.random() * 2.5 + 1;
-          etoile.style.width = `${taille}px`;
-          etoile.style.height = `${taille}px`;
-          etoile.style.top = `${Math.random() * 75}%`;
-          etoile.style.left = `${Math.random() * 100}%`;
-          etoile.style.animationDelay = `${Math.random() * 3}s`;
-          decor.appendChild(etoile);
+          const e = document.createElement("div");
+          e.className = "etoile";
+          const s = Math.random() * 2.5 + 1;
+          e.style.width = `${s}px`;
+          e.style.height = `${s}px`;
+          e.style.top = `${Math.random() * 70}%`;
+          e.style.left = `${Math.random() * 100}%`;
+          e.style.animationDelay = `${Math.random() * 3}s`;
+          decor.appendChild(e);
         }
         if (theme === "theme-nuit") {
           const lune = document.createElement("div");
@@ -327,108 +464,137 @@
         }
       }
 
-      // 2. Soleil (uniquement le jour quand il fait beau)
       if (estJour && theme === "theme-soleil") {
         const soleil = document.createElement("div");
         soleil.className = "soleil-ios";
         decor.appendChild(soleil);
       }
 
-      // 3. Nuages flottants
       if (theme === "theme-nuages" || theme === "theme-pluie" || theme === "theme-orage") {
         for (let i = 0; i < 5; i++) {
-          const nuage = document.createElement("div");
-          nuage.className = "nuage";
-          nuage.style.width = `${180 + Math.random() * 140}px`;
-          nuage.style.height = `${55 + Math.random() * 30}px`;
-          nuage.style.top = `${5 + i * 12}%`;
-          nuage.style.animationDuration = `${25 + Math.random() * 20}s`;
-          nuage.style.animationDelay = `-${Math.random() * 20}s`;
-          decor.appendChild(nuage);
+          const n = document.createElement("div");
+          n.className = "nuage";
+          n.style.width = `${180 + Math.random() * 150}px`;
+          n.style.height = `${60 + Math.random() * 30}px`;
+          n.style.top = `${5 + i * 12}%`;
+          n.style.animationDuration = `${25 + Math.random() * 20}s`;
+          n.style.animationDelay = `-${Math.random() * 20}s`;
+          decor.appendChild(n);
         }
       }
 
-      // 4. Pluie et éclairs
       if (theme === "theme-pluie" || theme === "theme-orage") {
         for (let i = 0; i < 65; i++) {
-          const goutte = document.createElement("div");
-          goutte.className = "goutte";
-          goutte.style.left = `${Math.random() * 100}%`;
-          goutte.style.animationDuration = `${0.5 + Math.random() * 0.4}s`;
-          goutte.style.animationDelay = `${Math.random() * 2}s`;
-          decor.appendChild(goutte);
-        }
-        if (theme === "theme-orage") {
-          const flash = document.createElement("div");
-          flash.className = "flash-orage";
-          decor.appendChild(flash);
+          const g = document.createElement("div");
+          g.className = "goutte";
+          g.style.left = `${Math.random() * 100}%`;
+          g.style.animationDuration = `${0.5 + Math.random() * 0.4}s`;
+          g.style.animationDelay = `${Math.random() * 2}s`;
+          decor.appendChild(g);
         }
       }
 
-      // 5. Neige
       if (theme === "theme-neige") {
         for (let i = 0; i < 50; i++) {
-          const flocon = document.createElement("div");
-          flocon.className = "flocon";
-          const taille = Math.random() * 5 + 3;
-          flocon.style.width = `${taille}px`;
-          flocon.style.height = `${taille}px`;
-          flocon.style.left = `${Math.random() * 100}%`;
-          flocon.style.animationDuration = `${3 + Math.random() * 4}s`;
-          flocon.style.animationDelay = `${Math.random() * 3}s`;
-          decor.appendChild(flocon);
+          const f = document.createElement("div");
+          f.className = "flocon";
+          const s = Math.random() * 5 + 3;
+          f.style.width = `${s}px`;
+          f.style.height = `${s}px`;
+          f.style.left = `${Math.random() * 100}%`;
+          f.style.animationDuration = `${3 + Math.random() * 4}s`;
+          f.style.animationDelay = `${Math.random() * 3}s`;
+          decor.appendChild(f);
         }
       }
     }
 
-    function interpreterMeteo(code, isDay) {
+    function interpreterMeteo(code, isDay = 1) {
       const estJour = isDay === 1;
-
-      if (code === 0) {
-        return {
-          texte: "Ciel dégagé",
-          theme: estJour ? "theme-soleil" : "theme-nuit",
-          estJour
-        };
-      }
-      if (code >= 1 && code <= 3) {
-        return {
-          texte: code === 1 ? "Peu nuageux" : "Nuageux",
-          theme: estJour ? (code === 1 ? "theme-soleil" : "theme-nuages") : "theme-nuit",
-          estJour
-        };
-      }
-      if (code === 45 || code === 48) {
-        return { texte: "Brouillard", theme: estJour ? "theme-nuages" : "theme-nuit", estJour };
-      }
-      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-        return { texte: "Pluie", theme: "theme-pluie", estJour };
-      }
-      if (code >= 71 && code <= 77) {
-        return { texte: "Neige", theme: "theme-neige", estJour };
-      }
-      if (code >= 95) {
-        return { texte: "Orage", theme: "theme-orage", estJour };
-      }
-      return { texte: "Variable", theme: estJour ? "theme-nuages" : "theme-nuit", estJour };
+      if (code === 0) return { texte: "Ensoleillé", icone: estJour ? "☀️" : "🌙", theme: estJour ? "theme-soleil" : "theme-nuit", estJour };
+      if (code >= 1 && code <= 3) return { texte: code === 1 ? "Peu nuageux" : "Nuageux", icone: estJour ? "⛅" : "☁️", theme: estJour ? (code === 1 ? "theme-soleil" : "theme-nuages") : "theme-nuit", estJour };
+      if (code === 45 || code === 48) return { texte: "Brouillard", icone: "🌫️", theme: estJour ? "theme-nuages" : "theme-nuit", estJour };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { texte: "Pluie", icone: "🌧️", theme: "theme-pluie", estJour };
+      if (code >= 71 && code <= 77) return { texte: "Neige", icone: "❄️", theme: "theme-neige", estJour };
+      if (code >= 95) return { texte: "Orage", icone: "⛈️", theme: "theme-orage", estJour };
+      return { texte: "Variable", icone: "🌤️", theme: estJour ? "theme-nuages" : "theme-nuit", estJour };
     }
 
     async function chargerMeteo(lat, lon, nomAffiche) {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,is_day,weather_code,wind_speed_10m`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
       const reponse = await fetch(url);
-      const donnees = await reponse.json();
-      const actuel = donnees.current;
+      const data = await reponse.json();
 
-      const meteo = interpreterMeteo(actuel.weather_code, actuel.is_day);
+      const cur = data.current;
+      const meteo = interpreterMeteo(cur.weather_code, cur.is_day);
 
+      // 1. En-tête iOS
       document.getElementById("nom-ville").textContent = nomAffiche;
-      document.getElementById("moment-journee").textContent = meteo.estJour ? "Jour" : "Nuit";
-      document.getElementById("temperature").textContent = `${Math.round(actuel.temperature_2m)}°`;
+      document.getElementById("temperature").textContent = `${Math.round(cur.temperature_2m)}°`;
       document.getElementById("description").textContent = meteo.texte;
-      document.getElementById("vent").textContent = `${Math.round(actuel.wind_speed_10m)} km/h`;
-      document.getElementById("humidite").textContent = `${actuel.relative_humidity_2m} %`;
+      document.getElementById("min-max").textContent = `↑ ${Math.round(data.daily.temperature_2m_max[0])}°   ↓ ${Math.round(data.daily.temperature_2m_min[0])}°`;
 
+      // 2. Décor de fond
       genererDecor(meteo.theme, meteo.estJour);
+
+      // 3. Prévisions heure par heure (24 prochaines heures)
+      const conteneurHeures = document.getElementById("liste-heures");
+      conteneurHeures.innerHTML = "";
+      const heureActuelle = cur.time.slice(0, 13);
+      let indexDepart = data.hourly.time.findIndex(t => t.startsWith(heureActuelle));
+      if (indexDepart === -1) indexDepart = 0;
+
+      for (let i = indexDepart; i < indexDepart + 24 && i < data.hourly.time.length; i++) {
+        const heureLabel = i === indexDepart ? "Maint." : data.hourly.time[i].slice(11, 13) + "h";
+        const infoH = interpreterMeteo(data.hourly.weather_code[i], data.hourly.is_day[i]);
+        const tempH = Math.round(data.hourly.temperature_2m[i]);
+
+        conteneurHeures.innerHTML += `
+          <div class="hour-item">
+            <span class="hour-time">${heureLabel}</span>
+            <span class="hour-icon">${infoH.icone}</span>
+            <span class="hour-temp">${tempH}°</span>
+          </div>
+        `;
+      }
+
+      // 4. Prévisions sur 7 jours avec barres de température
+      const conteneurJours = document.getElementById("liste-jours");
+      conteneurJours.innerHTML = "";
+      const minSemaine = Math.min(...data.daily.temperature_2m_min);
+      const maxSemaine = Math.max(...data.daily.temperature_2m_max);
+      const ecartTotal = Math.max(1, maxSemaine - minSemaine);
+
+      for (let d = 0; d < data.daily.time.length; d++) {
+        const dateObj = new Date(data.daily.time[d] + "T12:00:00");
+        const nomJour = d === 0 ? "Aujourd'hui" : dateObj.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+        const infoJ = interpreterMeteo(data.daily.weather_code[d], 1);
+        const tMin = Math.round(data.daily.temperature_2m_min[d]);
+        const tMax = Math.round(data.daily.temperature_2m_max[d]);
+
+        const gauchePct = ((data.daily.temperature_2m_min[d] - minSemaine) / ecartTotal) * 100;
+        const largeurPct = Math.max(12, ((data.daily.temperature_2m_max[d] - data.daily.temperature_2m_min[d]) / ecartTotal) * 100);
+
+        conteneurJours.innerHTML += `
+          <div class="day-row">
+            <span class="day-name">${nomJour}</span>
+            <span class="day-icon">${infoJ.icone}</span>
+            <div class="day-temps">
+              <span class="t-min">${tMin}°</span>
+              <div class="bar-bg">
+                <div class="bar-fill" style="left: ${gauchePct}%; width: ${largeurPct}%;"></div>
+              </div>
+              <span class="t-max">${tMax}°</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // 5. Petits widgets du bas
+      document.getElementById("ressenti").textContent = `${Math.round(cur.apparent_temperature)}°`;
+      document.getElementById("vent").textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
+      document.getElementById("humidite").textContent = `${cur.relative_humidity_2m}%`;
+      document.getElementById("pression").textContent = `${Math.round(cur.surface_pressure)}`;
     }
 
     async function rechercherVille(ville) {
@@ -459,9 +625,8 @@
       if (ville) rechercherVille(ville);
     });
 
-    // Ville au démarrage
+    // Ville chargée au démarrage
     chargerMeteo(35.68, 139.76, "Tokyo");
   </script>
-
 </body>
 </html>
